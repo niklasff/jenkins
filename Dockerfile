@@ -1,8 +1,10 @@
-FROM node:lts-alpine
+FROM node:24-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /usr/src/app
 COPY ["package.json", "package-lock.json*", "npm-shrinkwrap.json*", "./"]
-RUN apk add python3 py3-pip build-base
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 python3-distutils make g++ \
+    && rm -rf /var/lib/apt/lists/*
 RUN npm install --production && mv node_modules ../
 COPY . .
 EXPOSE 3000
