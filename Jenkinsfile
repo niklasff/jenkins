@@ -19,6 +19,22 @@ pipeline {
                 }
             }
         }
+	 stage('OWASP Dependency-Check') {
+            steps {
+                dependencyCheck(
+                    odcInstallation: 'OWASP-DC',
+                    additionalArguments: '--scan package.json --scan package-lock.json --format XML --out .',
+                    stopBuild: true
+                )
+                dependencyCheckPublisher pattern: 'dependency-check-report.xml'
+                archiveArtifacts artifacts: 'dependency-check-report.xml'
+            }
+            post {
+                cleanup {
+                    sh 'rm -f dependency-check-report.xml'
+                }
+            }
+        }
         stage('Build') {
             steps {
                 sh 'docker build --pull --rm -f "Dockerfile" -t blog:latest "."'
