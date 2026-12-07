@@ -23,7 +23,7 @@ pipeline {
             steps {
                 dependencyCheck(
                     odcInstallation: 'OWASP-DC',
-                    additionalArguments: '--scan package.json --scan package-lock.json --format XML --out .',
+                    additionalArguments: '--nvdDatafeed https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{0}.json.gz --scan package.json --scan package-lock.json --format XML --out .',
                     stopBuild: true
                 )
                 dependencyCheckPublisher pattern: 'dependency-check-report.xml'
