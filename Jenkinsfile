@@ -47,5 +47,20 @@ pipeline {
                 sh 'docker run -d -p 3000:3000 --name blog blog'
             }
         }
+	stage('Nikto') {
+            steps {
+                sh '''
+                    docker run --rm --network container:blog \
+                        ghcr.io/sullo/nikto:2.6.1 \
+                        -h http://127.0.0.1:3000 -Tuning 2 \
+                        > nikto-report.txt
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'nikto-report.txt'
+                }
+            }
+        }
     }
 }
