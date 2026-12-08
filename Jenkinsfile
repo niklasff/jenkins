@@ -40,6 +40,16 @@ pipeline {
                 sh 'docker build --pull --rm -f "Dockerfile" -t blog:latest "."'
             }
         }
+	stage('Unit Tests') {
+            steps {
+                sh 'docker run --rm blog:latest node --test --test-reporter=tap test/home.test.js test/admin.test.js > unit-tests.tap'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'unit-tests.tap'
+                }
+            }
+        }
         stage('Run') {
             steps {
                 sh 'docker stop blog || true'
